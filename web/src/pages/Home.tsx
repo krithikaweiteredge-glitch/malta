@@ -12,18 +12,18 @@ export default function Home() {
       </div>
 
       <main>
-        {/* Hero: the film plays through the letters, then the camera falls through them into it */}
+        {/* Hero: the camera walks an aisle of real photographs into the film */}
         <section className="hero" id="top">
           <div className="hero__stick">
             <video className="hero__video" id="heroVideo" src={FILM.src} poster={FILM.poster} muted loop playsInline autoPlay preload="auto" />
             <div className="hero__tint" />
             <div className="hero__dim" />
-            {/* wine, with MALTA cut out of it (drawn by motion.ts) */}
-            <canvas className="hero__mask" id="heroMask" aria-hidden="true" />
+            {/* the opening: a 3D aisle of real photographs, walking into the film (src/opening/aisle.ts) */}
+            <canvas className="hero__gl" id="heroGL" aria-hidden="true" />
             <div className="hero__ui" id="heroUi">
               <p className="hero__kicker"><span>Wedding films</span><span>&amp; photography</span></p>
               <p className="hero__place">Valletta · Mdina · Gozo</p>
-              <p className="hero__scroll"><span>Scroll</span> to step into the film</p>
+              <p className="hero__scroll"><span>Scroll</span> to walk the aisle</p>
             </div>
             <div className="hero__after" id="heroAfter">
               <h1 className="hero__title"><span className="line"><span>Your wedding,</span></span><span className="line"><em>as a film.</em></span></h1>

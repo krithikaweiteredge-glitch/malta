@@ -1,5 +1,6 @@
 import { Chrome, Footer, Nav, type Page } from './components/Shared';
 import About from './pages/About';
+import Altar from './pages/Altar';
 import Book from './pages/Book';
 import Gallery from './pages/Gallery';
 import Home from './pages/Home';
@@ -10,7 +11,7 @@ export default function App({ page }: { page: Page }) {
     <>
       <Chrome />
       <Nav page={page} />
-      {page === 'about' ? <About /> : page === 'book' ? <Book /> : page === 'gallery' ? <Gallery /> : <Home />}
+      {page === 'altar' ? <Altar /> : page === 'about' ? <About /> : page === 'book' ? <Book /> : page === 'gallery' ? <Gallery /> : <Home />}
       <Footer page={page} />
     </>
   );

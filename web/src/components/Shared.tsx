@@ -1,7 +1,7 @@
 // The parts every page shares: the cursor, the shutters (page changes), the nav, the call to action and the footer.
 import { ENQUIRY_EMAIL, SOCIAL } from '../content';
 
-export type Page = 'home' | 'gallery' | 'book' | 'about';
+export type Page = 'home' | 'gallery' | 'book' | 'about' | 'altar';
 
 const YEAR = new Date().getFullYear();
 
@@ -33,6 +33,7 @@ export const Nav = ({ page }: { page: Page }) => {
     <header className="nav" id="nav">
       <a className="nav__logo" href={page === 'home' ? '#top' : './'} {...pageLink}>Effects Tech<sup>Malta</sup></a>
       <nav className="nav__links" aria-label="Pages">
+        <a href="altar.html" className={page === 'altar' ? 'is-current' : ''} aria-current={page === 'altar' ? 'page' : undefined} {...(page === 'altar' ? {} : { 'data-page-link': '' })}>The altar</a>
         <a href={homeLink(page, '#film')} {...pageLink}>The film</a>
         <a href={homeLink(page, '#stories')} {...pageLink}>Stories</a>
         <a href="gallery.html" className={page === 'gallery' ? 'is-current' : ''} aria-current={page === 'gallery' ? 'page' : undefined} {...(page === 'gallery' ? {} : { 'data-page-link': '' })}>Gallery</a>
@@ -65,6 +66,7 @@ export const Footer = ({ page }: { page: Page }) => {
         <nav className="footer__col" aria-label="Explore">
           <h3>Explore</h3>
           <a href={page === 'home' ? '#top' : './'} {...away}>Home</a>
+          <a href="altar.html" data-page-link>The altar</a>
           <a href={homeLink(page, '#film')} {...away}>The film</a>
           <a href={homeLink(page, '#stories')} {...away}>Love stories</a>
           <a href="gallery.html" {...(page === 'gallery' ? {} : { 'data-page-link': '' })}>Gallery</a>

@@ -105,3 +105,21 @@ export const SOCIAL = [
 
 /* The gallery teaser on the home page, and the moving strip at the top of the gallery page. */
 export const GALLERY_TEASER = ['still-bride', 'p46_038', 'still-portrait', 'p26_020', 'p33_027'].map(img);
+
+/* The altar page: real wedding setups, filmed as one slow camera move. Each scene is a photograph the camera moves
+   through; give it a `video` (a clip made from that photograph in Higgsfield, see HIGGSFIELD.md) and the clip plays
+   instead. `from` and `to` are where the camera starts and ends: zoom, then x and y drift in percent.
+   Copy is placeholder, written for the page. */
+export const ALTAR = [
+  { n: '01', title: 'The altar by the *sea*', line: 'White flowers, open sky and the Mediterranean behind your vows.', cam: 'Dolly in · 35mm',
+    src: img('p27_021'), video: '', alt: 'White floral mandaps on a seafront terrace', from: [1.02, 0, 2], to: [1.22, 0, -1] },
+  { n: '02', title: 'The *walk*', line: 'Under a canopy of real flowers, between everyone you love.', cam: 'Push in · handheld · 28mm',
+    src: img('p10_006'), video: '', alt: 'Guests line the aisle beneath a canopy of flowers as the couple walk', from: [1.05, 1, 1], to: [1.3, -1, -2] },
+  { n: '03', title: 'Every *stem*', line: 'Roses, carnations and calla lilies, chosen and set by hand for one evening.', cam: 'Slide left · macro · 85mm',
+    src: img('p13_008'), video: '', alt: 'Coral and white flowers in tall glass vases on a sunlit terrace', from: [1.18, 4, 0], to: [1.26, -4, -1] },
+  { n: '04', title: 'Under the *moon*', line: 'When night falls the pillars light up, and the celebration begins.', cam: 'Crane down · 24mm',
+    src: img('p26_020'), video: '', alt: 'Floral mandaps lit beneath a full moon', from: [1.2, 0, -4], to: [1.04, 0, 2] },
+];
+
+/* A film made in Higgsfield to end the altar page (see HIGGSFIELD.md). Leave empty to show the wedding film. */
+export const ALTAR_FILM = '';

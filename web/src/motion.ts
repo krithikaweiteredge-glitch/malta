@@ -5,7 +5,7 @@ import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import type { Page } from './components/Shared';
-import { FILM, GALLERY } from './content';
+import { ALTAR, FILM, GALLERY } from './content';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 
@@ -62,7 +62,7 @@ export function start(page: Page) {
   Object.assign(window, { __lenis: lenis });
   let velocity = 0;
   const nav = $('#nav');
-  const solidFrom = page === 'home' ? innerHeight * 2.6 : innerHeight * 0.6;
+  const solidFrom = page === 'home' ? innerHeight * 2.6 : page === 'altar' ? innerHeight * 4.2 : innerHeight * 0.6;
   const onScroll = (y: number, dir: number) => {
     nav.classList.toggle('is-hidden', dir === 1 && y > innerHeight * 0.5);
     nav.classList.toggle('is-solid', y > solidFrom);
@@ -108,7 +108,7 @@ export function start(page: Page) {
       const text = (t.closest?.('[data-cursor]') as HTMLElement | null)?.dataset.cursor ?? '';
       c.classList.toggle('is-label', !!text);
       c.classList.toggle('is-hidden', !!t.closest?.('[data-cursor-hide]'));
-      c.classList.toggle('is-ink', !!t.closest?.('.book__panel, .trail, .footer'));   // on blush surfaces the cursor turns wine
+      c.classList.toggle('is-ink', !!t.closest?.('.book__panel, .trail, .footer, .afilm'));   // on blush surfaces the cursor turns wine
       if (text) label.textContent = text;
     });
   }
@@ -145,12 +145,12 @@ export function start(page: Page) {
   }
 
   /* ---- The page itself ---- */
-  const intro = page === 'home' ? home() : page === 'gallery' ? gallery() : page === 'book' ? book() : { ready: Promise.resolve(), after: pageHero };
+  const intro = page === 'home' ? home() : page === 'altar' ? altar() : page === 'gallery' ? gallery() : page === 'book' ? book() : { ready: Promise.resolve(), after: pageHero };
 
   if (!reduced) {
     /* Headings: characters rise, each a little after the one before */
     for (const { el, chars } of splits) {
-      if (el.closest('.ghero, .book')) continue;   // these headings rise with their page's opening, below
+      if (el.closest('.ghero, .book, .altar')) continue;   // these headings rise with their page's opening, below
       gsap.fromTo(chars, { yPercent: 150, rotate: 7 }, { yPercent: 0, rotate: 0, duration: 1.3, ease: 'expo.out', stagger: 0.018, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
     }
     /* The manifesto comes into focus, word by word */
@@ -234,68 +234,40 @@ export function start(page: Page) {
     const seek = () => { if (hv.currentTime < FILM.loopFrom) hv.currentTime = FILM.loopFrom; };
     if (hv.readyState >= 1) seek(); else hv.addEventListener('loadedmetadata', seek, { once: true });
 
-    /* The letters, drawn on a canvas and redrawn at every step of the zoom, so they stay sharp however close the
-       camera comes: wine everywhere, MALTA cut out of it, the zoom centred on the stem of the T. */
-    const cv = $<HTMLCanvasElement>('#heroMask'), ctx = cv.getContext('2d')!;
-    const mask = { s: 1 };
-    const geo = { fs: 300, x0: 0, base: 0, tx: 0, ty: 0 };
-    const FONT = (fs: number) => `900 ${fs}px "Bodoni Moda Variable", "Bodoni 72", Didot, serif`;
-    const drawMask = () => {
-      const dpr = cv.width / innerWidth, s = mask.s;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#2a0b10';
-      ctx.fillRect(0, 0, innerWidth, innerHeight);
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.translate(geo.tx, geo.ty); ctx.scale(s, s); ctx.translate(-geo.tx, -geo.ty);
-      ctx.font = FONT(geo.fs); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText('MALTA', geo.x0, geo.base);
-      // widen the cut-out a little, so the thinnest strokes show the film instead of breaking up
-      ctx.lineWidth = geo.fs * 0.012; ctx.lineJoin = 'miter'; ctx.strokeText('MALTA', geo.x0, geo.base);
-      // a fine blush outline, so the hairlines of the Bodoni (too thin to show the film through) still read; it fades as the camera dives
-      const a = 0.6 * Math.max(0, 1 - (s - 1) / 3);
-      if (a > 0.01) {
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.strokeStyle = `rgba(241, 214, 203, ${a})`;
-        ctx.lineWidth = 1.1 / s;
-        ctx.strokeText('MALTA', geo.x0, geo.base);
-      }
-    };
-    const layoutMask = () => {
-      const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      ctx.font = FONT(100);
-      const w100 = ctx.measureText('MALTA').width;
-      geo.fs = Math.min((W * (W > 900 ? 0.86 : 0.92)) / w100 * 100, H * 0.62);
-      ctx.font = FONT(geo.fs);
-      const total = ctx.measureText('MALTA').width, cap = geo.fs * 0.7;
-      geo.x0 = W / 2 - total / 2; geo.base = H / 2 + cap / 2;
-      geo.tx = geo.x0 + ctx.measureText('MAL').width + ctx.measureText('T').width / 2;   // the stem of the T
-      geo.ty = geo.base - cap * 0.42;
-      drawMask();
-    };
-    layoutMask();
-    document.fonts?.ready.then(layoutMask);
-    addEventListener('resize', layoutMask);
+    /* The opening: a 3D wedding ceremony above the Grand Harbour (src/opening/altar.ts); the camera walks the aisle,
+       circles the rose arch and passes through it into the film */
+    const gl = $<HTMLCanvasElement>('#heroGL');
+    const walk = { p: -0.06 };
+    let aisle: import('./opening/altar').Opening | null = null;
+    const aisleReady = reduced ? Promise.resolve() : import('./opening/altar').then(({ createOpening, canDraw }) => {
+      if (!canDraw()) return;
+      aisle = createOpening(gl, { small: !fine || innerWidth < 900, reduced });
+      addEventListener('pointermove', (e) => aisle?.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)), { passive: true });
+      new IntersectionObserver(([en]) => aisle?.setActive(en.isIntersecting)).observe($('.hero'));
+      return Promise.race([aisle.ready, new Promise((r) => setTimeout(r, 6000))]);
+    }).catch(() => {}).then(() => { if (!aisle) gl.style.display = 'none'; });
+    if (reduced) gl.style.display = 'none';
+    const setWalk = () => aisle?.setProgress(walk.p);
 
-    const ready = new Promise<void>((done) => { if (hv.readyState >= 3) done(); else { hv.addEventListener('canplay', () => done(), { once: true }); setTimeout(done, 6000); } });
+    const videoReady = new Promise<void>((done) => { if (hv.readyState >= 3) done(); else { hv.addEventListener('canplay', () => done(), { once: true }); setTimeout(done, 6000); } });
+    const ready = Promise.all([videoReady, aisleReady]).then(() => {});
     const after = () => {
       void hv.play().catch(() => {});
       if (reduced) return;
-      gsap.fromTo(mask, { s: 1.35 }, { s: 1, duration: 1.8, ease: 'expo.out', onUpdate: drawMask });
+      gsap.to(walk, { p: 0, duration: 2.6, ease: 'expo.out', onUpdate: setWalk });
       gsap.from('#heroUi > *', { y: 30, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
     };
     if (reduced) return { ready, after };
 
-    /* Hero: fall through the letters into the film */
+    /* Hero: walk the aisle into the film */
     gsap.set('#heroAfter', { autoAlpha: 0 });
     gsap.set('.hero__title .line > *', { yPercent: 140 });
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
       .to('#heroUi', { opacity: 0, y: -30, duration: 0.12 }, 0)
-      .fromTo(mask, { s: 1 }, { s: 70, ease: 'power3.in', duration: 0.6, onUpdate: drawMask }, 0.02)
-      .to(cv, { opacity: 0, duration: 0.05 }, 0.6)
+      .fromTo(walk, { p: 0 }, { p: 1, ease: 'none', duration: 0.6, onUpdate: setWalk, immediateRender: false }, 0)
+      .to(gl, { opacity: 0, duration: 0.06 }, 0.6)
       .to('.hero__video', { scale: 1, duration: 0.6, ease: 'none' }, 0.02)
-      .to('.hero__dim', { opacity: 1, duration: 0.1 }, 0.6)
+      .to('.hero__dim', { opacity: 1, duration: 0.1 }, 0.62)
       .to('#heroAfter', { autoAlpha: 1, duration: 0.02 }, 0.66)
       .to('.hero__title .line > *', { yPercent: 0, duration: 0.18, stagger: 0.05, ease: 'power3.out' }, 0.68)
       .fromTo('.hero__after .play', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.15, ease: 'back.out(1.6)' }, 0.8)
@@ -358,6 +330,59 @@ export function start(page: Page) {
     /* Gallery teaser: the fanned photographs open out as they arrive */
     gsap.from('.teaser__row', { y: 80, scale: 0.9, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.teaser__row', start: 'top 85%', once: true } });   // (the fan itself is CSS, so it can spread on hover)
 
+    return { ready, after };
+  }
+
+  /* ================= The altar ================= */
+  function altar() {
+    /* One slow camera move through real photographs: each scene drifts and zooms as you scroll, and the next one
+       comes into focus over it, like a focus pull between shots. Video scenes (Higgsfield clips) play while shown. */
+    const section = $('#altar'), stage = $('.altar__scenes');
+    const scenes = $$('.altar__scene'), chapters = $$('.altar__chapter'), N = scenes.length;
+    const cam = $('#altarCam'), tc = $('#altarTc'), rail = $('#altarRail'), intro = $('#altarIntro');
+    const INTRO = 0.05;   // the opening title holds over the first scene for this much of the scroll
+    let shown = -2;
+    const show = (p: number) => {
+      const i = p < INTRO ? -1 : Math.min(N - 1, Math.floor(p * N));
+      if (i !== shown) {
+        chapters.forEach((c, k) => c.classList.toggle('is-on', k === i));
+        cam.textContent = ALTAR[Math.max(i, 0)].cam;
+        scenes.forEach((s, k) => {
+          const v = s.querySelector('video');
+          if (v) { if (k === Math.max(i, 0)) void v.play().catch(() => {}); else v.pause(); }
+        });
+        shown = i;
+      }
+      intro.style.opacity = String(1 - Math.min(1, p / INTRO));
+      intro.style.visibility = p > INTRO ? 'hidden' : 'visible';
+      rail.style.transform = `scaleX(${p})`;
+      const f = Math.round(p * 64 * 24);   // as if the whole page were a 64-second take at 24 frames a second
+      tc.textContent = [0, Math.floor(f / 1440), Math.floor(f / 24) % 60, f % 24].map((n) => String(n).padStart(2, '0')).join(':');
+    };
+
+    const tl = gsap.timeline({ defaults: { ease: 'none' } });
+    scenes.forEach((scene, i) => {
+      const media = $('.altar__media', scene);
+      const [fs, fx, fy] = scene.dataset.from!.split(',').map(Number), [ts, tx, ty] = scene.dataset.to!.split(',').map(Number);
+      tl.fromTo(media, { scale: fs, xPercent: fx, yPercent: fy }, { scale: ts, xPercent: tx, yPercent: ty, duration: 1.3 }, Math.max(0, i - 0.15));
+      if (i > 0) tl.fromTo(scene, { opacity: 0, filter: reduced ? 'none' : 'blur(16px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power1.inOut' }, i - 0.15);
+      if (i < N - 1 && !reduced) tl.to(scene, { filter: 'blur(6px)', duration: 0.3, ease: 'power1.in' }, i + 0.85);
+    });
+    tl.duration(N);   // one unit of the timeline per scene
+    ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', animation: tl, scrub: reduced ? true : 1.2, onUpdate: (st) => show(st.progress) });
+    show(0);
+
+    /* a camera held by hand: the frame never sits perfectly still */
+    if (!reduced) gsap.ticker.add((t) => { gsap.set(stage, { x: Math.sin(t * 0.7) * 3 + Math.sin(t * 1.9) * 1.2, y: Math.cos(t * 0.9) * 2.5 + Math.sin(t * 2.3) * 0.8, rotate: Math.sin(t * 0.5) * 0.12 }); });
+
+    const first = $<HTMLImageElement>('img', scenes[0]);
+    const ready = first && !first.complete ? new Promise<void>((r) => { first.addEventListener('load', () => r(), { once: true }); first.addEventListener('error', () => r(), { once: true }); }) : Promise.resolve();
+    const after = () => {
+      if (reduced) return;
+      gsap.fromTo($$('.altar__intro .ch'), { yPercent: 150, rotate: 7 }, { yPercent: 0, rotate: 0, duration: 1.6, ease: 'expo.out', stagger: 0.035, delay: 0.2 });
+      gsap.from('.altar__intro .eyebrow, .altar__hint, .altar__hud, .altar__bars span', { opacity: 0, duration: 1.4, ease: 'power2.out', stagger: 0.12, delay: 0.5 });
+      gsap.from(scenes[0], { scale: 1.08, filter: 'blur(12px)', duration: 2.4, ease: 'expo.out' });
+    };
     return { ready, after };
   }
 
