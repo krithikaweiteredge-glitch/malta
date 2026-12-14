@@ -40,16 +40,16 @@ export const Nav = ({ page }: { page: Page }) => {
         <a href={homeLink(page, '#collections')} {...pageLink}>Collections</a>
         <a href="about.html" className={page === 'about' ? 'is-current' : ''} aria-current={page === 'about' ? 'page' : undefined} data-page-link>About us</a>
       </nav>
-      <a className="nav__book" href="book.html" aria-current={page === 'book' ? 'page' : undefined} data-page-link>Book your date</a>
+      <a className="nav__book" href="book.html" aria-current={page === 'book' ? 'page' : undefined} data-page-link>Enquire</a>
     </header>
   );
 };
 
 export const Cta = () => (
   <section className="cta">
-    <p className="eyebrow">Now booking weddings in Malta</p>
-    <h2 className="cta__title" data-split>Let’s make<br /><em>your</em> film</h2>
-    <a className="magnet" href="book.html" data-page-link data-magnet><span>Book your date</span></a>
+    <p className="eyebrow">A limited number of weddings each season</p>
+    <h2 className="cta__title" data-split>Let us begin<br /><em>your</em> story</h2>
+    <a className="magnet" href="book.html" data-page-link data-magnet>Enquire privately <span aria-hidden="true">→</span></a>
   </section>
 );
 
@@ -61,16 +61,16 @@ export const Footer = ({ page }: { page: Page }) => {
         {/* the invitation: the studio's inbox, large enough to be the point of the footer */}
         <div className="footer__top">
           <div>
-            <p className="footer__kicker">Planning a wedding in Malta?</p>
+            <p className="footer__kicker">For private enquiries</p>
             <a className="footer__mail" href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
           </div>
-          <a className="footer__book" href="book.html" data-page-link>Book your date <span aria-hidden="true">→</span></a>
+          <a className="footer__book" href="book.html" data-page-link>Enquire <span aria-hidden="true">→</span></a>
         </div>
 
         <div className="footer__grid">
           <div className="footer__brand">
             <p className="footer__logo">Effects Tech<em>.</em></p>
-            <p className="footer__about">Wedding films and photography for destination weddings in Malta: Valletta, Mdina, Gozo and the coast between.</p>
+            <p className="footer__about">Weddings designed, produced and filmed in Malta: Valletta, Mdina, Gozo and the coast between.</p>
           </div>
           <nav className="footer__col footer__col--wide" aria-label="Explore">
             <h3>Explore</h3>
@@ -82,7 +82,7 @@ export const Footer = ({ page }: { page: Page }) => {
               <a href="gallery.html" {...(page === 'gallery' ? {} : { 'data-page-link': '' })}>Gallery</a>
               <a href={homeLink(page, '#collections')} {...away}>Collections</a>
               <a href="about.html" data-page-link>About us</a>
-              <a href="book.html" data-page-link>Book</a>
+              <a href="book.html" data-page-link>Enquire</a>
             </div>
           </nav>
           <div className="footer__col">

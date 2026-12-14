@@ -13,22 +13,22 @@ export const MARQUEE = ['Valletta', 'Mdina', 'Gozo', 'The Grand Harbour', 'Golde
 export const STORIES = [
   {
     n: '01', title: 'The Grand Harbour wedding', place: 'Valletta', tags: ['Baraat', 'Bastions'],
-    text: 'A procession through the old city, the harbour behind every frame, and a family that danced from the first beat.',
+    text: 'A baraat through the streets of the old city, the Grand Harbour behind every frame, and a family that danced from the first beat to the last.',
     src: img('still-baraat'), side: img('p07_003'),
   },
   {
     n: '02', title: 'Pheras by the sea', place: 'A seafront terrace', tags: ['Ceremony', 'Golden hour'],
-    text: 'Seven rounds of the fire as the sun went down over the Mediterranean, with every grandparent in the front row.',
+    text: 'Seven rounds of the sacred fire as the sun set over the Mediterranean. A mandap of white blooms, and every grandparent in the front row.',
     src: img('still-pheras'), side: img('p27_021'),
   },
   {
     n: '03', title: 'Wonderland at Palazzo Parisio', place: 'Naxxar', tags: ['Reception', 'Baroque salons'],
-    text: 'Living statues, gilded mirrors and a garden lit for one night only. A reception that felt like a film set.',
+    text: 'Living statues, gilded mirrors and baroque salons lit for one night only. A reception designed like a film set, and filmed like one.',
     src: img('p46_038'), side: img('p50_041'),
   },
   {
     n: '04', title: 'The last dance', place: 'After midnight', tags: ['Sangeet', 'Party'],
-    text: 'When the speeches end and the music starts, we stop directing and just keep the camera rolling.',
+    text: 'When the speeches end and the music starts, we stop directing and simply keep the cameras rolling until the very last song.',
     src: img('still-dance'), side: img('p41_033'),
   },
 ];
@@ -41,9 +41,9 @@ export const ZOOM = [img('still-embrace'), img('p07_003'), img('p34_028'), img('
 
 /* The three collections from the Effects Tech brief. Inclusions are placeholders to confirm. */
 export const COLLECTIONS = [
-  { name: 'Silver', line: 'The wedding day, beautifully kept.', items: ['Photography of the wedding day', 'An edited online gallery', 'A three-minute highlight film'], src: img('still-portrait') },
-  { name: 'Gold', line: 'The whole celebration, in photographs and film.', items: ['Two days of coverage', 'Photography and film team', 'Highlight film and full gallery', 'A printed album'], src: img('still-embrace') },
-  { name: 'Platinum', line: 'Every moment, arrival to farewell.', items: ['Every event of the celebration', 'Full photography and film team', 'A documentary-length film', 'Heirloom albums for the families'], src: img('still-aerial') },
+  { name: 'Silver', line: 'The wedding day, kept with quiet care.', items: ['Photography of the wedding day', 'An edited online gallery', 'A three-minute highlight film'], src: img('still-portrait') },
+  { name: 'Gold', line: 'Every event of the celebration, filmed and photographed.', items: ['Two days of coverage', 'Photography and film team', 'Highlight film and full gallery', 'A printed album'], src: img('still-embrace') },
+  { name: 'Platinum', line: 'Designed, produced and filmed by one house.', items: ['Every event, from the mehendi to the farewell', 'Mandap, stage, light and sound by our production team', 'A senior film and photography team with drone', 'A documentary-length film and heirloom albums for both families'], src: img('still-aerial') },
 ];
 
 /* The gallery: every photograph, with the filter it belongs to. */
@@ -88,7 +88,7 @@ export const GALLERY = [
 /* About us: taken from effectstech.in/about (lightly proofread). */
 export const ABOUT = {
   motto: 'Think events, think Effects Tech.',
-  lead: 'We began by building the biggest nights in the room. Now we make sure the best night of your life is kept, beautifully, for good.',
+  lead: 'We began by building the grandest nights in the room. Now we design, produce and film the most important one of your life, and keep it for good.',
   story: [
     'For more than eighteen years Effects Tech has been one of India’s leading event production houses: the stages, the lighting, the sound and the screens behind conferences, fashion shows, brand launches, live shows and celebrations of every size, run by our own crews on our own equipment.',
     'That is why our wedding films look the way they do. We know where the light will fall before the mandap goes up, where the camera should stand when the pheras begin, and how to stay out of the way while every moment happens. Now we bring that same eye to weddings in Malta, from the bastions of Valletta to the terraces of Gozo.',
@@ -107,8 +107,8 @@ export const ABOUT = {
   steps: [
     { title: 'Tell us your date', text: 'Send us the date, the venues and what matters most to you, and we will reply personally.' },
     { title: 'Plan it together', text: 'One call to walk through every event, from the mehendi to the last dance, and the moments you cannot miss.' },
-    { title: 'The wedding', text: 'Our team arrives early, works quietly and stays until the music stops.' },
-    { title: 'Your film and photographs', text: 'Edited with care and delivered to watch, share and keep for a lifetime.' },
+    { title: 'The wedding', text: 'One director for every event. Our team arrives early, works discreetly among your guests and stays until the music stops.' },
+    { title: 'Your film and photographs', text: 'Edited by hand, bound into heirloom albums and delivered to keep for generations.' },
   ],
 };
 

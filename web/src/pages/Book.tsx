@@ -4,9 +4,9 @@ export default function Book() {
   return (
     <main className="book" id="top">
       <section className="book__intro">
-        <p className="eyebrow">(Enquire)</p>
+        <p className="eyebrow">Private enquiry</p>
         <h1 className="book__title" data-split>Tell us about <em>your day</em></h1>
-        <p className="book__lead">A few details are enough. We will come back to you about your date.</p>
+        <p className="book__lead">A few details are enough. We take on a limited number of weddings each season, and a member of our team will reply to you personally.</p>
         <p className="book__mail">Prefer to write? <a className="link" href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a></p>
         <img className="book__photo" src="assets/img/still-embrace.jpg" alt="The couple embrace under a floral arch" />
       </section>
@@ -23,7 +23,7 @@ export default function Book() {
           <label className="form__wide"><span>Collection</span>
             <select name="collection" defaultValue=""><option value="">Not sure yet</option>{COLLECTIONS.map((c) => <option key={c.name}>{c.name}</option>)}</select>
           </label>
-          <label className="form__wide"><span>Your story</span><textarea name="message" rows={4} placeholder="How you met, what you dream of…" /></label>
+          <label className="form__wide"><span>Your celebration</span><textarea name="message" rows={4} placeholder="The events, the families, what you imagine…" /></label>
           <button className="form__send" type="submit">Send enquiry</button>
           <p className="form__done" id="formDone" role="status" hidden>Thank you. Your email app should open with your enquiry ready to send.</p>
         </form>

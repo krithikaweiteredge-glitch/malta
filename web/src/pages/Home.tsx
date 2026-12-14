@@ -16,15 +16,15 @@ export default function Home() {
         <section className="hero" id="top">
           <div className="hero__stick">
             <div className="hero__dim" />
-            {/* the opening: a 3D ceremony by the sea; the camera walks the aisle and through the mandap (src/opening/altar.ts) */}
+            {/* the opening: a mandap path-traced in Blender, played with the scroll (src/opening/frames.ts, blender/mandap.py) */}
             <canvas className="hero__gl" id="heroGL" aria-hidden="true" />
             <div className="hero__ui" id="heroUi">
-              <p className="hero__kicker"><span>Wedding films</span><span>&amp; photography</span></p>
+              <p className="hero__kicker"><span>Weddings, designed</span><span>&amp; filmed</span></p>
               <p className="hero__place">Valletta · Mdina · Gozo</p>
               <p className="hero__scroll"><span>Scroll</span> to walk the aisle</p>
             </div>
             <div className="hero__after" id="heroAfter">
-              <p className="hero__eyebrow">Effects Tech · films &amp; photography</p>
+              <p className="hero__eyebrow">Effects Tech · by private enquiry</p>
               <h1 className="hero__title"><span className="line"><span>Malta</span></span><span className="line"><em>Weddings</em></span></h1>
             </div>
           </div>
@@ -36,13 +36,13 @@ export default function Home() {
             <p className="eyebrow">Effects Tech · Malta</p>
             <div>
               <p className="intro__text" data-blur>
-                We don’t just take pictures at weddings. We make the film you will watch on every anniversary, and the
-                photographs your grandchildren will ask about. <em>Malta does the rest.</em>
+                For families who expect every detail to be right. We design, produce and film weddings in Malta, and
+                keep them for the generations still to come. <em>Malta does the rest.</em>
               </p>
               <dl className="intro__facts">
-                <div><dt>Photo &amp; film</dt><dd>One team, from the first look to the last dance</dd></div>
-                <div><dt>Film · drone · albums</dt><dd>Every part of the day, kept</dd></div>
-                <div><dt>Valletta · Mdina · Gozo</dt><dd>The island we know by heart</dd></div>
+                <div><dt>Design &amp; production</dt><dd>The mandap, stage, light and sound, by our own crews</dd></div>
+                <div><dt>Films &amp; photography</dt><dd>Cinema cameras, drone and heirloom albums</dd></div>
+                <div><dt>Private &amp; discreet</dt><dd>A small, senior team who know when to step back</dd></div>
               </dl>
               <a className="pill intro__more" href="about.html" data-page-link>More about us <span aria-hidden="true">→</span></a>
             </div>
@@ -54,7 +54,7 @@ export default function Home() {
           <div className="wrap">
             <header className="sec-head">
               <p className="eyebrow">01 — The film</p>
-              <h2 className="h2" data-split>A Malta wedding, <em>in three minutes</em></h2>
+              <h2 className="h2" data-split>Three days in Malta, <em>three minutes long</em></h2>
             </header>
             <div className="film__frame" data-cursor="Play" data-play>
               <video id="reelVideo" src={FILM.src} poster={FILM.poster} muted loop playsInline preload="metadata" />
@@ -68,7 +68,7 @@ export default function Home() {
           <div className="wrap">
             <header className="sec-head">
               <p className="eyebrow">02 — Love stories</p>
-              <h2 className="h2" data-split>Weddings we <em>filmed</em></h2>
+              <h2 className="h2" data-split>Celebrations we <em>were trusted with</em></h2>
             </header>
             {STORIES.map((s, i) => (
               <article className={`story${i % 2 ? ' story--flip' : ''}`} key={s.n}>
@@ -105,7 +105,7 @@ export default function Home() {
           <div className="wrap">
             <header className="sec-head">
               <p className="eyebrow">04 — Collections</p>
-              <h2 className="h2" data-split>Choose how you <em>remember it</em></h2>
+              <h2 className="h2" data-split>Three ways to <em>keep it</em></h2>
             </header>
           <ul className="collections__list">
             {COLLECTIONS.map((c, i) => (

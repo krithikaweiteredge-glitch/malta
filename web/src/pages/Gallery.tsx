@@ -8,9 +8,9 @@ export default function Gallery() {
       <main id="top">
         {/* Page heading */}
         <section className="ghero">
-          <p className="eyebrow">(Gallery — {GALLERY.length} photographs)</p>
+          <p className="eyebrow">Gallery — {GALLERY.length} photographs</p>
           <h1 className="ghero__title" data-split>The <em>photographs</em></h1>
-          <p className="ghero__intro">Ceremonies on the bastions, portraits at golden hour, receptions in baroque salons. A few of the moments we have kept for couples in Malta.</p>
+          <p className="ghero__intro">Ceremonies on the bastions, portraits at golden hour, receptions in baroque salons. A few of the moments families have trusted us to keep in Malta.</p>
           <a className="ghero__down" href="#wall" aria-label="Go to the photographs">↓</a>
         </section>
 
@@ -28,7 +28,7 @@ export default function Gallery() {
         {/* The wall */}
         <section className="gallery" id="wall">
           <div className="gallery__head">
-            <p className="eyebrow">(Filter by moment)</p>
+            <p className="eyebrow">Filter by moment</p>
             <div className="gallery__filters" role="tablist" aria-label="Filter photographs">
               {GALLERY_FILTERS.map((f, i) => (
                 <button key={f} type="button" role="tab" className={`chip${i === 0 ? ' is-on' : ''}`} aria-selected={i === 0} data-filter={f}>

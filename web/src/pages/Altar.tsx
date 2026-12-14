@@ -29,7 +29,7 @@ export default function Altar() {
           </div>
 
           <div className="altar__intro" id="altarIntro">
-            <p className="eyebrow">(The altar)</p>
+            <p className="eyebrow">The altar</p>
             <h1 className="altar__title" data-split>Where <em>forever</em> begins</h1>
             <p className="altar__hint"><span></span>Scroll</p>
           </div>
@@ -47,7 +47,7 @@ export default function Altar() {
       </section>
 
       <section className="afilm">
-        <p className="eyebrow">(Your wedding, on film)</p>
+        <p className="eyebrow">Your wedding, on film</p>
         <h2 className="h2" data-split>This is how <em>yours</em> will look</h2>
         <div className="afilm__frame">
           <video className="afilm__video" src={ALTAR_FILM || FILM.src} poster={FILM.poster} autoPlay muted loop playsInline preload="metadata"></video>

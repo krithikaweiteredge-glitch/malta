@@ -229,12 +229,12 @@ export function start(page: Page) {
       addEventListener('scroll', () => float.classList.remove('is-on'), { passive: true });
     }
 
-    /* The opening: a 3D wedding ceremony above the Grand Harbour (src/opening/altar.ts); the camera walks the aisle,
+    /* The opening: a mandap built and path-traced in Blender (blender/mandap.py), played with the scroll; the camera walks the aisle,
        circles the rose arch and passes through it into the film */
     const gl = $<HTMLCanvasElement>('#heroGL');
     const walk = { p: -0.06 };
-    let aisle: import('./opening/altar').Opening | null = null;
-    const aisleReady = reduced ? Promise.resolve() : import('./opening/altar').then(({ createOpening, canDraw }) => {
+    let aisle: import('./opening/frames').Opening | null = null;
+    const aisleReady = reduced ? Promise.resolve() : import('./opening/frames').then(({ createOpening, canDraw }) => {
       if (!canDraw()) return;
       aisle = createOpening(gl, { small: !fine || innerWidth < 900, reduced });
       addEventListener('pointermove', (e) => aisle?.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)), { passive: true });
