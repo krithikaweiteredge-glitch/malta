@@ -255,7 +255,7 @@ export function start(page: Page) {
     /* Hero: walk the aisle, through the mandap and out to sea, and land on the title */
     gsap.set('#heroAfter', { autoAlpha: 0 });
     gsap.set('.hero__title .line > *', { yPercent: 140 });
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } })
       .to('#heroUi', { opacity: 0, y: -30, duration: 0.12 }, 0)
       .fromTo(walk, { p: 0 }, { p: 1, ease: 'none', duration: 0.72, onUpdate: setWalk, immediateRender: false }, 0)
       .to('.hero__dim', { opacity: 1, duration: 0.12 }, 0.64)
