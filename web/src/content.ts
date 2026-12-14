@@ -1,8 +1,8 @@
 /* Every word, photograph and film on the page. Edit here; the layout follows. */
 const img = (f: string) => `assets/img/${f}.jpg`;
 
-/** Where enquiries go. Placeholder: replace with the studio's real address. */
-export const ENQUIRY_EMAIL = 'hello@effectstech.example';
+/** Where enquiries go: the Effects Tech studio inbox. */
+export const ENQUIRY_EMAIL = 'info@effectstech.in';
 
 export const FILM = { src: 'assets/video/malta-wedding-film.mp4', poster: img('still-portrait'), loopFrom: 32 };
 
@@ -88,23 +88,38 @@ export const GALLERY = [
 /* About us: taken from effectstech.in/about (lightly proofread). */
 export const ABOUT = {
   motto: 'Think events, think Effects Tech.',
+  lead: 'We began by building the biggest nights in the room. Now we make sure the best night of your life is kept, beautifully, for good.',
   story: [
-    'With over 18 years of experience in providing turnkey solutions for events, Effects Tech is India’s leading events production house with a pool of talented professionals and an expansive infrastructure, best equipped to take on events and exhibitions of any magnitude. Led by some of the best in the business, Effects Tech has you covered with expert teams of sound, light and video professionals at your disposal.',
-    'Whether it’s fabrication, sound and light design or trussing, we’ve got you covered. Our roster of events includes corporate conferences, fashion shows, brand launches, themed events, live shows, road shows and promotional activities for a variety of event management companies and top corporate houses.',
+    'For more than eighteen years Effects Tech has been one of India’s leading event production houses: the stages, the lighting, the sound and the screens behind conferences, fashion shows, brand launches, live shows and celebrations of every size, run by our own crews on our own equipment.',
+    'That is why our wedding films look the way they do. We know where the light will fall before the mandap goes up, where the camera should stand when the pheras begin, and how to stay out of the way while every moment happens. Now we bring that same eye to weddings in Malta, from the bastions of Valletta to the terraces of Gozo.',
   ],
-  stats: [{ value: '18+', label: 'years of experience' }, { value: '1000', label: 'projects' }, { value: '150', label: 'names who trust us' }],
-  founder: 'Sarosh started out twenty-five years ago with an event production company and morphed into set designing whilst handling bigger and bigger projects. It was a fait accompli for Patel’s event production company, Effects Tech, which was fluidly led into designing because of last-minute changes like location or requirements, or the designer not being too happy with the design as it was. This forced the company to always look at creative ways to improve or correct on the spot. Over a period of time the company also started basic designing for returning patrons, and before they knew it, voila, they were doing it all the time.',
+  stats: [{ value: '18+', label: 'years in event production' }, { value: '1,000', label: 'projects delivered' }, { value: '150', label: 'names who trust us' }],
+  services: [
+    { title: 'Wedding films', text: 'A highlight film to watch on every anniversary, and the full story for the family who want every speech and every song.' },
+    { title: 'Photography', text: 'Candid moments and quiet portraits, edited by hand and delivered in a private online gallery.' },
+    { title: 'Drone', text: 'The harbour, the bastions and the sea from above: the island as the setting it deserves to be.' },
+    { title: 'Production', text: 'Stage, light, sound and screens from the team that has done it for eighteen years, so the day looks its best before we film it.' },
+  ],
+  founder: [
+    'Sarosh Patel started out twenty-five years ago in event production. As the projects grew, so did the work: a venue that changed at the last minute or a design that was not quite right meant his team had to find a creative answer on the spot, every time.',
+    'Returning clients began asking Effects Tech to design as well as build, and before long design was part of everything the company did. It is the same eye for a set, its light and its smallest details that Sarosh brings to every wedding we film.',
+  ],
+  steps: [
+    { title: 'Tell us your date', text: 'Send us the date, the venues and what matters most to you, and we will reply personally.' },
+    { title: 'Plan it together', text: 'One call to walk through every event, from the mehendi to the last dance, and the moments you cannot miss.' },
+    { title: 'The wedding', text: 'Our team arrives early, works quietly and stays until the music stops.' },
+    { title: 'Your film and photographs', text: 'Edited with care and delivered to watch, share and keep for a lifetime.' },
+  ],
 };
 
 /* Social links in the footer. Add each address when the studio confirms it; without one the name shows as plain text. */
 export const SOCIAL = [
-  { name: 'Instagram', url: '' },
-  { name: 'YouTube', url: '' },
-  { name: 'Facebook', url: '' },
+  { name: 'Instagram', handle: '@effects_tech', url: 'https://www.instagram.com/effects_tech/' },
+  { name: 'Facebook', handle: 'theeffectstech', url: 'https://www.facebook.com/theeffectstech' },
 ];
 
 /* The gallery teaser on the home page, and the moving strip at the top of the gallery page. */
-export const GALLERY_TEASER = ['still-bride', 'p46_038', 'still-portrait', 'p26_020', 'p33_027'].map(img);
+export const GALLERY_TEASER = ['p26_020', 'p46_038', 'p33_027', 'p13_008', 'p07_003', 'p39_031'].map(img);
 
 /* The altar page: real wedding setups, filmed as one slow camera move. Each scene is a photograph the camera moves
    through; give it a `video` (a clip made from that photograph in Higgsfield, see HIGGSFIELD.md) and the clip plays

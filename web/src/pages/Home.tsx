@@ -1,5 +1,5 @@
-import { COLLECTIONS, FILM, GALLERY, GALLERY_TEASER, MARQUEE, STORIES, TRAIL, ZOOM } from '../content';
-import { Cta, Marquee } from '../components/Shared';
+import { COLLECTIONS, FILM, GALLERY, GALLERY_TEASER, STORIES } from '../content';
+import { Cta } from '../components/Shared';
 
 export default function Home() {
   return (
@@ -15,10 +15,8 @@ export default function Home() {
         {/* Hero: the camera walks an aisle of real photographs into the film */}
         <section className="hero" id="top">
           <div className="hero__stick">
-            <video className="hero__video" id="heroVideo" src={FILM.src} poster={FILM.poster} muted loop playsInline autoPlay preload="auto" />
-            <div className="hero__tint" />
             <div className="hero__dim" />
-            {/* the opening: a 3D aisle of real photographs, walking into the film (src/opening/aisle.ts) */}
+            {/* the opening: a 3D ceremony by the sea; the camera walks the aisle and through the mandap (src/opening/altar.ts) */}
             <canvas className="hero__gl" id="heroGL" aria-hidden="true" />
             <div className="hero__ui" id="heroUi">
               <p className="hero__kicker"><span>Wedding films</span><span>&amp; photography</span></p>
@@ -26,98 +24,89 @@ export default function Home() {
               <p className="hero__scroll"><span>Scroll</span> to walk the aisle</p>
             </div>
             <div className="hero__after" id="heroAfter">
-              <h1 className="hero__title"><span className="line"><span>Your wedding,</span></span><span className="line"><em>as a film.</em></span></h1>
-              <button className="play" type="button" data-play data-cursor="Play"><span className="play__ring" /><span className="play__text">Watch<br />the film</span></button>
+              <p className="hero__eyebrow">Effects Tech · films &amp; photography</p>
+              <h1 className="hero__title"><span className="line"><span>Malta</span></span><span className="line"><em>Weddings</em></span></h1>
             </div>
           </div>
         </section>
 
-        <section className="band" aria-label="Places">
-          <Marquee words={MARQUEE} />
-          <Marquee words={['Photography', 'Film', 'Drone', 'Albums', 'Same-day edits', 'Destination weddings']} className="marquee--small" reverse />
-        </section>
-
-        {/* Manifesto */}
-        <section className="manifesto">
-          <p className="eyebrow">(Who we are)</p>
-          <p className="manifesto__text" data-blur>
-            We don’t just take pictures at weddings. We make the film you will watch on every anniversary, and the photographs
-            your grandchildren will ask about. <em>Malta does the rest.</em>
-          </p>
-          <div className="manifesto__stats">
-            <p><strong>Photo <em>&amp;</em> film</strong><span>one team, start to finish</span></p>
-            <p><strong>∞</strong><span>replays of your first dance</span></p>
-            <p><strong>Malta</strong><span>the island we know by heart</span></p>
-          </div>
-        </section>
-
-        {/* The film, growing to fill the screen */}
-        <section className="reel" id="film">
-          <div className="reel__stick">
-            <p className="reel__side reel__side--l" id="reelL">The</p>
-            <div className="reel__card" id="reelCard" data-cursor="Play" data-play>
-              <video id="reelVideo" src={FILM.src} poster="assets/img/still-embrace.jpg" muted loop playsInline preload="metadata" />
+        {/* Who we are */}
+        <section className="intro">
+          <div className="wrap sec-grid">
+            <p className="eyebrow">Effects Tech · Malta</p>
+            <div>
+              <p className="intro__text" data-blur>
+                We don’t just take pictures at weddings. We make the film you will watch on every anniversary, and the
+                photographs your grandchildren will ask about. <em>Malta does the rest.</em>
+              </p>
+              <dl className="intro__facts">
+                <div><dt>Photo &amp; film</dt><dd>One team, from the first look to the last dance</dd></div>
+                <div><dt>Film · drone · albums</dt><dd>Every part of the day, kept</dd></div>
+                <div><dt>Valletta · Mdina · Gozo</dt><dd>The island we know by heart</dd></div>
+              </dl>
+              <a className="pill intro__more" href="about.html" data-page-link>More about us <span aria-hidden="true">→</span></a>
             </div>
-            <p className="reel__side reel__side--r" id="reelR"><em>film</em></p>
-            <p className="reel__note">A Malta wedding, in three minutes</p>
           </div>
         </section>
 
-        {/* Love stories: cards that stack as you scroll */}
+        {/* The film */}
+        <section className="film" id="film">
+          <div className="wrap">
+            <header className="sec-head">
+              <p className="eyebrow">01 — The film</p>
+              <h2 className="h2" data-split>A Malta wedding, <em>in three minutes</em></h2>
+            </header>
+            <div className="film__frame" data-cursor="Play" data-play>
+              <video id="reelVideo" src={FILM.src} poster={FILM.poster} muted loop playsInline preload="metadata" />
+              <span className="film__play"><span className="film__ring" aria-hidden="true" />Play with sound</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Love stories */}
         <section className="stories" id="stories">
-          <div className="stories__head">
-            <p className="eyebrow">(Love stories)</p>
-            <h2 className="h2" data-split>Weddings we <em>filmed</em></h2>
-          </div>
-          {STORIES.map((s, i) => (
-            <article className="story" key={s.n} style={{ ['--i' as string]: i }}>
-              <div className="story__inner">
-                <div className="story__media"><img src={s.src} alt={s.title} loading="lazy" /></div>
+          <div className="wrap">
+            <header className="sec-head">
+              <p className="eyebrow">02 — Love stories</p>
+              <h2 className="h2" data-split>Weddings we <em>filmed</em></h2>
+            </header>
+            {STORIES.map((s, i) => (
+              <article className={`story${i % 2 ? ' story--flip' : ''}`} key={s.n}>
+                <figure className="story__media"><img src={s.src} alt={s.title} loading="lazy" /></figure>
                 <div className="story__body">
-                  <p className="story__n">{s.n} / 0{STORIES.length}</p>
+                  <p className="story__n">{s.n}</p>
                   <h3 className="story__title">{s.title}</h3>
-                  <p className="story__place">{s.place}</p>
+                  <p className="story__place">{s.place}<span>{s.tags.join(' · ')}</span></p>
                   <p className="story__text">{s.text}</p>
-                  <ul className="story__tags">{s.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-                  <img className="story__side" src={s.side} alt="" loading="lazy" />
                 </div>
-              </div>
-            </article>
-          ))}
-        </section>
-
-        {/* Image trail */}
-        <section className="trail" id="trail" data-cursor-hide>
-          <div className="trail__imgs" id="trailImgs">{TRAIL.map((src) => <img key={src} src={src} alt="" loading="lazy" />)}</div>
-          <p className="trail__kicker">(Move your cursor)</p>
-          <h2 className="trail__title" data-split>Every frame,<br /><em>a memory</em></h2>
-        </section>
-
-        {/* Zoom gallery */}
-        <section className="zoom" id="zoom">
-          <div className="zoom__stick">
-            {ZOOM.map((src, i) => <div className={`zoom__el zoom__el--${i}`} key={src}><div className="zoom__img"><img src={src} alt="" loading="lazy" /></div></div>)}
+              </article>
+            ))}
           </div>
         </section>
 
         {/* A look into the gallery page */}
         <section className="teaser">
-          <div className="teaser__head">
-            <p className="eyebrow">(Gallery)</p>
-            <h2 className="h2" data-split>{GALLERY.length} <em>photographs</em></h2>
+          <div className="wrap">
+            <header className="sec-head">
+              <p className="eyebrow">03 — Gallery</p>
+              <div className="sec-head__row">
+                <h2 className="h2" data-split>{GALLERY.length} <em>photographs</em></h2>
+                <a className="pill" href="gallery.html" data-page-link>Open the gallery <span aria-hidden="true">→</span></a>
+              </div>
+            </header>
+            <div className="teaser__grid">
+              {GALLERY_TEASER.map((src) => <a className="teaser__pic" href="gallery.html" data-page-link data-cursor="Open" key={src}><img src={src} alt="" loading="lazy" /></a>)}
+            </div>
           </div>
-          <a className="teaser__row" href="gallery.html" data-page-link data-cursor="Open">
-            {GALLERY_TEASER.map((src, i) => <span className={`teaser__pic teaser__pic--${i}`} key={src}><img src={src} alt="" loading="lazy" /></span>)}
-          </a>
-          <a className="teaser__link" href="gallery.html" data-page-link>Open the full gallery <span aria-hidden="true">→</span></a>
         </section>
 
         {/* Collections */}
         <section className="collections" id="collections">
-          <div className="collections__head">
-            <p className="eyebrow">(Collections)</p>
-            <h2 className="h2" data-split>Choose how you<br /><em>remember it</em></h2>
-          </div>
+          <div className="wrap">
+            <header className="sec-head">
+              <p className="eyebrow">04 — Collections</p>
+              <h2 className="h2" data-split>Choose how you <em>remember it</em></h2>
+            </header>
           <ul className="collections__list">
             {COLLECTIONS.map((c, i) => (
               <li className="col" key={c.name} data-img={c.src}>
@@ -134,6 +123,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          </div>
           <div className="collections__float" id="colFloat" aria-hidden="true"><img alt="" /></div>
         </section>
 

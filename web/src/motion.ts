@@ -5,7 +5,7 @@ import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import type { Page } from './components/Shared';
-import { ALTAR, FILM, GALLERY } from './content';
+import { ALTAR, GALLERY } from './content';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 
@@ -108,7 +108,7 @@ export function start(page: Page) {
       const text = (t.closest?.('[data-cursor]') as HTMLElement | null)?.dataset.cursor ?? '';
       c.classList.toggle('is-label', !!text);
       c.classList.toggle('is-hidden', !!t.closest?.('[data-cursor-hide]'));
-      c.classList.toggle('is-ink', !!t.closest?.('.book__panel, .trail, .footer, .afilm'));   // on blush surfaces the cursor turns wine
+      c.classList.toggle('is-ink', !!t.closest?.('.book__panel, .afilm'));   // on blush surfaces the cursor turns wine
       if (text) label.textContent = text;
     });
   }
@@ -229,11 +229,6 @@ export function start(page: Page) {
       addEventListener('scroll', () => float.classList.remove('is-on'), { passive: true });
     }
 
-    /* The hero film starts past its opening fade */
-    const hv = $<HTMLVideoElement>('#heroVideo');
-    const seek = () => { if (hv.currentTime < FILM.loopFrom) hv.currentTime = FILM.loopFrom; };
-    if (hv.readyState >= 1) seek(); else hv.addEventListener('loadedmetadata', seek, { once: true });
-
     /* The opening: a 3D wedding ceremony above the Grand Harbour (src/opening/altar.ts); the camera walks the aisle,
        circles the rose arch and passes through it into the film */
     const gl = $<HTMLCanvasElement>('#heroGL');
@@ -249,86 +244,41 @@ export function start(page: Page) {
     if (reduced) gl.style.display = 'none';
     const setWalk = () => aisle?.setProgress(walk.p);
 
-    const videoReady = new Promise<void>((done) => { if (hv.readyState >= 3) done(); else { hv.addEventListener('canplay', () => done(), { once: true }); setTimeout(done, 6000); } });
-    const ready = Promise.all([videoReady, aisleReady]).then(() => {});
+    const ready = aisleReady.then(() => {});
     const after = () => {
-      void hv.play().catch(() => {});
       if (reduced) return;
       gsap.to(walk, { p: 0, duration: 2.6, ease: 'expo.out', onUpdate: setWalk });
       gsap.from('#heroUi > *', { y: 30, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
     };
     if (reduced) return { ready, after };
 
-    /* Hero: walk the aisle into the film */
+    /* Hero: walk the aisle, through the mandap and out to sea, and land on the title */
     gsap.set('#heroAfter', { autoAlpha: 0 });
     gsap.set('.hero__title .line > *', { yPercent: 140 });
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
       .to('#heroUi', { opacity: 0, y: -30, duration: 0.12 }, 0)
-      .fromTo(walk, { p: 0 }, { p: 1, ease: 'none', duration: 0.6, onUpdate: setWalk, immediateRender: false }, 0)
-      .to(gl, { opacity: 0, duration: 0.06 }, 0.6)
-      .to('.hero__video', { scale: 1, duration: 0.6, ease: 'none' }, 0.02)
-      .to('.hero__dim', { opacity: 1, duration: 0.1 }, 0.62)
+      .fromTo(walk, { p: 0 }, { p: 1, ease: 'none', duration: 0.72, onUpdate: setWalk, immediateRender: false }, 0)
+      .to('.hero__dim', { opacity: 1, duration: 0.12 }, 0.64)
       .to('#heroAfter', { autoAlpha: 1, duration: 0.02 }, 0.66)
-      .to('.hero__title .line > *', { yPercent: 0, duration: 0.18, stagger: 0.05, ease: 'power3.out' }, 0.68)
-      .fromTo('.hero__after .play', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.15, ease: 'back.out(1.6)' }, 0.8)
-      .to({}, { duration: 0.1 });
+      .fromTo('.hero__eyebrow', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.1 }, 0.67)
+      .to('.hero__title .line > *', { yPercent: 0, duration: 0.18, stagger: 0.06, ease: 'power3.out' }, 0.68)
+      .to({}, { duration: 0.14 });
 
-    gsap.from('.manifesto__stats > p', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.manifesto__stats', start: 'top 88%', once: true } });
-
-    /* The reel: the card opens to fill the screen, the two words part around it */
-    const reelCard = $('#reelCard'), rv = $<HTMLVideoElement>('#reelVideo');
-    gsap.timeline({ scrollTrigger: { trigger: '.reel', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
-      .fromTo(reelCard, { width: () => reelCard.offsetWidth, height: () => reelCard.offsetWidth * 9 / 16, borderRadius: 24 }, { width: () => innerWidth, height: () => innerHeight, borderRadius: 0, ease: 'power2.inOut' }, 0)
-      .to('#reelL', { xPercent: -140, opacity: 0, ease: 'power2.in' }, 0)
-      .to('#reelR', { xPercent: 140, opacity: 0, ease: 'power2.in' }, 0);
+    
+    /* The film plays silently while it is on screen; a click opens it with sound */
+    const rv = $<HTMLVideoElement>('#reelVideo');
     ScrollTrigger.create({
-      trigger: '.reel', start: 'top bottom', end: 'bottom top',
+      trigger: '.film__frame', start: 'top bottom', end: 'bottom top',
       onToggle: (s) => { if (s.isActive) { if (rv.currentTime < 60) rv.currentTime = 60; void rv.play().catch(() => {}); } else rv.pause(); },
     });
 
-    /* Love stories: each card is pushed back into the stack by the next */
-    const stories = $$('.story');
-    stories.forEach((s, i) => {
-      const next = stories[i + 1];
-      if (!next) return;
-      gsap.to($('.story__inner', s), { scale: 0.9, filter: 'brightness(0.5)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true } });
-    });
-    for (const s of stories) gsap.fromTo($('.story__media img', s), { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'top 20%', scrub: true } });
-
-    /* Image trail: photographs dropped where the pointer has been */
-    const trail = $('#trail'), trailImgs = $$<HTMLImageElement>('#trailImgs img');
-    let ti = 0, z = 1, last = { x: -999, y: -999 };
-    const drop = (x: number, y: number) => {
-      const img = trailImgs[ti++ % trailImgs.length];
-      const w = img.offsetWidth || 180, h = img.offsetHeight || 240;
-      gsap.killTweensOf(img);
-      gsap.set(img, { x: x - w / 2, y: y - h / 2, zIndex: z++, opacity: 1, scale: 0.4, rotate: gsap.utils.random(-14, 14) });
-      gsap.timeline()
-        .to(img, { scale: 1, rotate: gsap.utils.random(-6, 6), duration: 0.6, ease: 'expo.out' })
-        .to(img, { opacity: 0, scale: 0.85, y: '+=80', duration: 0.9, ease: 'power2.in' }, 0.7);
-    };
-    trail.addEventListener('pointermove', (e) => {
-      const r = trail.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (Math.hypot(x - last.x, y - last.y) > 90) { drop(x, y); last = { x, y }; }
-    });
-    if (!fine) {   // on a touch screen the photographs drift by themselves while the section is on screen
-      let timer = 0, a = 0;
-      ScrollTrigger.create({
-        trigger: trail, start: 'top 70%', end: 'bottom 30%',
-        onToggle: (s) => {
-          clearInterval(timer);
-          if (s.isActive) timer = window.setInterval(() => { a += 0.55; drop(trail.offsetWidth * (0.5 + 0.34 * Math.sin(a)), trail.offsetHeight * (0.5 + 0.3 * Math.sin(a * 1.7))); }, 420);
-        },
-      });
+    /* Quiet reveals: each photograph settles as it arrives, its words follow */
+    for (const el of $$('.film__frame, .story__media, .teaser__pic')) {
+      gsap.fromTo(el, { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      const im = el.querySelector('img, video');
+      if (im) gsap.fromTo(im, { scale: 1.12 }, { scale: 1, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     }
-
-    /* Zoom gallery: the middle photograph fills the screen as the others fly outwards */
-    const scales = [4, 5, 6, 5, 6, 8, 9];
-    const zt = gsap.timeline({ scrollTrigger: { trigger: '.zoom', start: 'top top', end: 'bottom bottom', scrub: 1 } });
-    $$('.zoom__el').forEach((el, i) => zt.to(el, { scale: scales[i], ease: 'none' }, 0));
-
-    /* Gallery teaser: the fanned photographs open out as they arrive */
-    gsap.from('.teaser__row', { y: 80, scale: 0.9, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.teaser__row', start: 'top 85%', once: true } });   // (the fan itself is CSS, so it can spread on hover)
+    for (const el of $$('.story__body, .intro__facts > div')) gsap.from(el, { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
 
     return { ready, after };
   }

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export type Opening = {
   ready: Promise<void>;
@@ -82,17 +83,19 @@ function blossomGeometry() {
 }
 /* wisteria: a hanging raceme of small florets, wide at the top and tapering down (one unit long, pointing down) */
 function racemeGeometry() {
+  // dozens of small pea-shaped florets in a spiral, packed full at the top and tapering to buds at the tip
   const parts: THREE.BufferGeometry[] = [];
-  const n = 26;
+  const n = 56;
   for (let k = 0; k < n; k++) {
-    const t = k / (n - 1), r = 0.075 * (1 - t) + 0.012, a = k * 2.4;
-    for (let j = 0; j < 2; j++) {
-      const g = petal(0.9, 1, 0.8, 0.3, 0.8 + 0.2 * (1 - t), 2, 2);
-      const s = 0.075 * (1 - 0.5 * t);
-      g.applyMatrix4(new THREE.Matrix4().makeTranslation(Math.cos(a + j * 3.1) * r, -t, Math.sin(a + j * 3.1) * r)
-        .multiply(new THREE.Matrix4().makeRotationY(-(a + j * 3.1) + Math.PI / 2))
-        .multiply(new THREE.Matrix4().makeRotationX(0.9))
-        .multiply(new THREE.Matrix4().makeScale(s, s, s)));
+    const t = k / (n - 1), r = 0.05 * Math.pow(1 - t, 0.8) + 0.008;
+    for (let j = 0; j < 3; j++) {
+      const a = k * 2.4 + j * 2.1 + rnd(-0.3, 0.3);
+      const g = petal(1, 1, 1.6, 0.5, 0.78 + 0.22 * (1 - t) * rnd(0.85, 1), 3, 3);
+      const sc = 0.032 * (1 - 0.55 * t) * rnd(0.85, 1.15);
+      g.applyMatrix4(new THREE.Matrix4().makeTranslation(Math.cos(a) * r, -t + rnd(-0.006, 0.006), Math.sin(a) * r)
+        .multiply(new THREE.Matrix4().makeRotationY(-a + Math.PI / 2))
+        .multiply(new THREE.Matrix4().makeRotationX(0.5 + rnd(-0.3, 0.3)))
+        .multiply(new THREE.Matrix4().makeScale(sc, sc, sc)));
       parts.push(g);
     }
   }
@@ -169,8 +172,8 @@ const KEYS: Key[] = [
   { pos: [-4.6, 2.3, 7.4], look: [0, 1.6, 0], fov: 40 },     // a slow arc: the mandap, the stage and the rows together
   { pos: [-3.6, 2.1, 5.2], look: [0, 1.7, -0.3], fov: 42 },
   { pos: [0, 1.75, 5.6], look: [0, 1.9, -30], fov: 46 },     // centred: the mandap framing the sea
-  { pos: [0, 2.0, 2.4], look: [0, 2.2, -60], fov: 48 },
-  { pos: [0, 2.05, -2.6], look: [0, 3, -120], fov: 46 },     // under the wisteria, between the chairs, out to sea
+  { pos: [0, 1.85, 2.4], look: [0, 2.0, -60], fov: 48 },
+  { pos: [0, 1.8, -2.6], look: [0, 2.6, -120], fov: 46 },     // under the wisteria, between the chairs, out to sea
 ];
 
 export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean; reduced: boolean }): Opening {
@@ -229,18 +232,15 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
   scene.add(new THREE.HemisphereLight(0xcfe3f7, 0xd8c3a3, 0.45));
 
   /* ---- The terrace: sun-warmed limestone flags ---- */
-  const tiles = canvasTex(1024, 1024, (g) => {
-    g.fillStyle = '#cdb08a'; g.fillRect(0, 0, 1024, 1024);
-    const n = 6, s = 1024 / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const l = 70 + Math.random() * 10;
-      g.fillStyle = `hsl(${32 + Math.random() * 6}, ${30 + Math.random() * 10}%, ${l}%)`;
-      g.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
-      for (let k = 0; k < 260; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '120,90,60' : '255,245,230'},${Math.random() * 0.08})`; g.fillRect(i * s + Math.random() * s, j * s + Math.random() * s, 2 + Math.random() * 5, 2 + Math.random() * 5); }
-    }
-  });
-  tiles.repeat.set(10, 12);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 48), new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.88 }));
+  const texLoader = new THREE.TextureLoader();
+  const pbr = (name: string, srgb = false) => {
+    const t = texLoader.load(`${BASE}tex/${name}.webp`);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(40 / 1.5, 48 / 1.5); t.anisotropy = 16;
+    return t;
+  };
+  const floorMat = new THREE.MeshStandardMaterial({ map: pbr('marble_diff', true), normalMap: pbr('marble_nor_gl'), roughnessMap: pbr('marble_rough'), roughness: 1, color: 0xfff6ea });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 48), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.z = 20.4; floor.receiveShadow = true;
   scene.add(floor);
   const limestone = new THREE.MeshStandardMaterial({ color: 0xe3cfa8, roughness: 0.9 });
@@ -273,12 +273,19 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
 
 
   /* ---- Flowers ---- */
-  const rose = roseGeometry(small ? 18 : 24, small ? 4 : 5, small ? 5 : 6), leaf = leafGeometry(), petalOnly = petal(1, 1, 1.1, 0.4, 1);
+  const roseHi = roseGeometry(28, 6, 8), rose = roseGeometry(small ? 18 : 22, small ? 4 : 5, small ? 5 : 6), leaf = leafGeometry(), petalOnly = petal(1, 1, 1.1, 0.4, 1);
   const blossom = blossomGeometry(), raceme = racemeGeometry();
   const roseMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, sheen: 0.3, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xfff2ee), side: THREE.DoubleSide });
   const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, side: THREE.DoubleSide });
-  const softMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
-  const roses = new Batch(), leaves = new Batch(), petals = new Batch(), blossoms = new Batch(), moss = new Batch(), racemes = new Batch();
+  const softMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.65, sheen: 0.4, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide });
+  const rosesHi = new Batch(), rosesLo = new Batch();
+  const roses = {
+    add: (pos: THREE.Vector3, up: THREE.Vector3, sc: number, color: number, shade = 1) => {
+      const c = new THREE.Color(color).offsetHSL(rnd(-0.008, 0.008), rnd(-0.05, 0.03), rnd(-0.035, 0.035)).multiplyScalar(shade);
+      (!small && pos.z > -0.6 ? rosesHi : rosesLo).add(pos, up, sc, c);
+    },
+  };
+  const leaves = new Batch(), petals = new Batch(), blossoms = new Batch(), moss = new Batch(), racemes = new Batch();
   // the palette of the mandap: blush, pink and peach garden roses with white and lilac, hot-pink bougainvillea
   const PINK = [0xa3091f, 0x8c0619, 0xb5142c, 0x7a0414, 0xc01f35, 0x9a0a22, 0xa3091f, 0x8c0619, 0xfff8f0, 0xfdf1e6];
   const BOUG = [0xa50d22, 0x8e0a1c, 0xc0182f, 0x6f0612, 0xb3122a];
@@ -335,12 +342,12 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
       const dir = f.n.clone().add(V(rnd(-0.45, 0.45), rnd(-0.45, 0.45), rnd(-0.45, 0.45))).normalize();
       const k = Math.random();
       moss.add(p.clone().addScaledVector(f.n, -0.03), dir, rnd(0.07, 0.11), pick(MOSS));
-      if (k < 0.64) roses.add(p.clone().addScaledVector(dir, rnd(0.02, 0.07)), dir, rnd(0.14, 0.21), pick(PINK));
+      if (k < 0.64) { const off = rnd(-0.01, 0.08); roses.add(p.clone().addScaledVector(dir, off), dir, rnd(0.14, 0.21), pick(PINK), Math.min(1, 0.62 + off * 5)); }
       else if (k < 0.86) { for (let j = 0; j < 4; j++) blossoms.add(p.clone().add(V(rnd(-0.06, 0.06), rnd(-0.06, 0.06), rnd(-0.06, 0.06))).addScaledVector(dir, 0.05), dir, rnd(0.04, 0.06), pick(BOUG)); }
       else leaves.add(p.clone().addScaledVector(dir, 0.04), dir, rnd(0.12, 0.2), pick(GREEN));
     }
   };
-  const PILLAR = small ? 260 : 520, BEAM = small ? 300 : 620;
+  const PILLAR = small ? 260 : 560, BEAM = small ? 300 : 680;
   for (const x of [-W, W]) for (const z of [-D, D]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, TOP, 0.16), white); post.position.set(x, TOP / 2, z); scene.add(post);
     // fuller at the foot, the way the florists build them out over the stage
@@ -358,12 +365,14 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
 
   // wisteria hanging inside: a white curtain round the edges, magenta and violet through the front and middle
   const WIS_W = [0xf7f2f0, 0xffffff, 0xf3ece6], WIS_M = [0xfffaf5, 0xf6efe8, 0xffffff, 0xa3091f];
-  for (let i = 0; i < (small ? 260 : 560); i++) {
+  for (let i = 0; i < (small ? 180 : 380); i++) {
     const x = rnd(-W + 0.25, W - 0.25), z = rnd(-D + 0.2, D - 0.15);
     const edge = Math.min(W - Math.abs(x), D - Math.abs(z));
     const magenta = Math.abs(x) < 1.5 && z > -0.5 && Math.random() < 0.6;
     if (edge > 0.55 && !magenta && Math.random() < 0.55) continue;           // thinner in the middle so the couple are seen
-    racemes.add(V(x, TOP - 0.42, z), V(rnd(-0.06, 0.06), 1, rnd(-0.06, 0.06)), rnd(0.45, 1.0) * (magenta ? 0.85 : 1), pick(magenta ? WIS_M : WIS_W));
+    // short over the middle, where the camera passes between the couple's chairs
+    const len = Math.abs(x) < 0.95 ? rnd(0.35, 0.58) : rnd(0.55, 1.0);
+    racemes.add(V(x, TOP - 0.42, z), V(rnd(-0.06, 0.06), 1, rnd(-0.06, 0.06)), len, pick(magenta ? WIS_M : WIS_W));
   }
 
   // black lanterns hanging from the front beam
@@ -417,7 +426,7 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
     };
     for (const sx of [-1, 1]) {
       const c = chairOf(goldChair, champagne, 0.62, false); c.position.set(sx * 0.4, STAGE, -0.75); scene.add(c);
-      const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.07, 0.3), velvet); cushion.position.set(sx * 0.4, STAGE + 0.56, -0.7); cushion.rotation.y = rnd(-0.15, 0.15); cushion.castShadow = true; scene.add(cushion);
+      const cushion = new THREE.Mesh(new RoundedBoxGeometry(0.4, 0.09, 0.32, 5, 0.04), velvet); cushion.position.set(sx * 0.4, STAGE + 0.56, -0.7); cushion.rotation.y = rnd(-0.15, 0.15); cushion.castShadow = true; scene.add(cushion);
       for (const [x, z, ry] of [[1.35, -0.55, -0.55], [1.8, 0.1, -0.75]] as const) {
         const f = chairOf(cream, linen, 0.42, true); f.position.set(sx * x, STAGE, z); f.rotation.y = sx * ry; scene.add(f);
       }
@@ -478,7 +487,7 @@ export function createOpening(canvas: HTMLCanvasElement, opts: { small: boolean;
     petals.add(V(x, 0.006, rnd(0.8, 16)), V(rnd(-0.15, 0.15), 1, rnd(-0.15, 0.15)), rnd(0.03, 0.045), pick([0xa3091f, 0x8c0619, 0xb5142c, 0xfff8f0, 0x7a0414]));
   }
 
-  scene.add(roses.build(rose, roseMat, false), leaves.build(leaf, leafMat, false), petals.build(petalOnly.clone().rotateX(-Math.PI / 2).translate(0, 0.02, 0), roseMat, false),
+  scene.add(rosesHi.build(roseHi, roseMat, false), rosesLo.build(rose, roseMat, false), leaves.build(leaf, leafMat, false), petals.build(petalOnly.clone().rotateX(-Math.PI / 2).translate(0, 0.02, 0), roseMat, false),
     blossoms.build(blossom, softMat, false), moss.build(leaf, leafMat, false), racemes.build(raceme, softMat, false));
 
   /* a few petals drifting down in the breeze */

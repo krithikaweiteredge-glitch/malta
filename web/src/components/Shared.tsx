@@ -47,7 +47,7 @@ export const Nav = ({ page }: { page: Page }) => {
 
 export const Cta = () => (
   <section className="cta">
-    <p className="eyebrow">(Now booking weddings in Malta)</p>
+    <p className="eyebrow">Now booking weddings in Malta</p>
     <h2 className="cta__title" data-split>Let’s make<br /><em>your</em> film</h2>
     <a className="magnet" href="book.html" data-page-link data-magnet><span>Book your date</span></a>
   </section>
@@ -57,38 +57,51 @@ export const Footer = ({ page }: { page: Page }) => {
   const away = page === 'home' ? {} : { 'data-page-link': '' };
   return (
     <footer className="footer">
-      <div className="footer__grid">
-        <div className="footer__brand">
-          <p className="footer__logo">Effects Tech<em>.</em></p>
-          <p className="footer__about">Wedding films and photography for destination weddings in Malta: Valletta, Mdina, Gozo and the coast between.</p>
-          <a className="footer__book" href="book.html" data-page-link>Start your enquiry <span aria-hidden="true">→</span></a>
+      <div className="footer__in">
+        {/* the invitation: the studio's inbox, large enough to be the point of the footer */}
+        <div className="footer__top">
+          <div>
+            <p className="footer__kicker">Planning a wedding in Malta?</p>
+            <a className="footer__mail" href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
+          </div>
+          <a className="footer__book" href="book.html" data-page-link>Book your date <span aria-hidden="true">→</span></a>
         </div>
-        <nav className="footer__col" aria-label="Explore">
-          <h3>Explore</h3>
-          <a href={page === 'home' ? '#top' : './'} {...away}>Home</a>
-          <a href="altar.html" data-page-link>The altar</a>
-          <a href={homeLink(page, '#film')} {...away}>The film</a>
-          <a href={homeLink(page, '#stories')} {...away}>Love stories</a>
-          <a href="gallery.html" {...(page === 'gallery' ? {} : { 'data-page-link': '' })}>Gallery</a>
-          <a href={homeLink(page, '#collections')} {...away}>Collections</a>
-          <a href="about.html" data-page-link>About us</a>
-        </nav>
-        <div className="footer__col">
-          <h3>Contact</h3>
-          <a href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
-          <p>Malta, Europe</p>
-          <p>Silver · Gold · Platinum</p>
+
+        <div className="footer__grid">
+          <div className="footer__brand">
+            <p className="footer__logo">Effects Tech<em>.</em></p>
+            <p className="footer__about">Wedding films and photography for destination weddings in Malta: Valletta, Mdina, Gozo and the coast between.</p>
+          </div>
+          <nav className="footer__col footer__col--wide" aria-label="Explore">
+            <h3>Explore</h3>
+            <div>
+              <a href={page === 'home' ? '#top' : './'} {...away}>Home</a>
+              <a href="altar.html" data-page-link>The altar</a>
+              <a href={homeLink(page, '#film')} {...away}>The film</a>
+              <a href={homeLink(page, '#stories')} {...away}>Love stories</a>
+              <a href="gallery.html" {...(page === 'gallery' ? {} : { 'data-page-link': '' })}>Gallery</a>
+              <a href={homeLink(page, '#collections')} {...away}>Collections</a>
+              <a href="about.html" data-page-link>About us</a>
+              <a href="book.html" data-page-link>Book</a>
+            </div>
+          </nav>
+          <div className="footer__col">
+            <h3>Contact</h3>
+            <a href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
+            <p>Weddings across Malta &amp; Gozo</p>
+            <p>Silver · Gold · Platinum</p>
+          </div>
+          <div className="footer__col">
+            <h3>Follow</h3>
+            {SOCIAL.map((s) => <a key={s.name} href={s.url} target="_blank" rel="noreferrer">{s.name} <span aria-hidden="true">↗</span><span className="footer__handle">{s.handle}</span></a>)}
+          </div>
         </div>
-        <div className="footer__col">
-          <h3>Follow</h3>
-          {SOCIAL.map((s) => (s.url ? <a key={s.name} href={s.url} target="_blank" rel="noreferrer">{s.name} ↗</a> : <span key={s.name} className="footer__soon">{s.name}</span>))}
+
+        <div className="footer__bottom">
+          <p>© {YEAR} Effects Tech. All rights reserved.</p>
+          <p>Wedding films &amp; photography · Malta</p>
+          <a href="#top" data-to-top>Back to the top <span aria-hidden="true">↑</span></a>
         </div>
-      </div>
-      <Marquee words={['Effects Tech', 'Malta', 'Wedding films', 'Photography']} className="marquee--huge" />
-      <div className="footer__bottom">
-        <p>© {YEAR} Effects Tech. All rights reserved.</p>
-        <p>Destination Weddings &amp; Celebrations</p>
-        <a href="#top" data-to-top>Back to the top ↑</a>
       </div>
     </footer>
   );
