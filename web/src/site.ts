@@ -167,28 +167,35 @@ function home() {
   if (rings) void rings.ready.then(() => gsap.to(poster, { opacity: 0, duration: 0.5, delay: 0.2, onComplete: () => poster.remove() }));
   else canvas.remove();
 
-  const header = $('.nav'), rail = $('#ringsRail'), ticks = $$('[data-tick]');
+  const header = $('.nav');
   const END = 0.88;                     // the rings settle together here; the closing title takes the rest
   const at = (c: { at: number }) => c.at * END;
+  /* Nothing here switches: every layer moves at a steady rate the whole way down, so the scroll reads as one long shot.
+     The colour is always on its way to the next chapter's, the words drift across, the photographs float past. */
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  tl.to('#ringsIntro', { opacity: 0, y: -60, duration: 0.06 }, 0.02);
-  tl.to('#ringsHint', { opacity: 0, duration: 0.03 }, 0.01);
-  tl.to('.rings__word--intro span', { opacity: 0, scale: 0.9, duration: 0.07 }, 0.03);
+  tl.to('#ringsIntro', { opacity: 0, y: -80, duration: 0.08 }, 0);
+  tl.to('#ringsHint', { opacity: 0, duration: 0.03 }, 0);
+  tl.to('.rings__word--intro span', { opacity: 0, xPercent: -18, duration: 0.12 }, 0);
   CHAPTERS.forEach((c, i) => {
-    const pk = at(c);
-    tl.fromTo(`[data-bg="${i}"]`, { opacity: 0 }, { opacity: 1, duration: 0.07 }, pk - 0.12);
-    const word = `[data-word="${i}"] span`;
-    tl.fromTo(word, { opacity: 0, yPercent: 30, scale: 1.08 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.06, ease: 'power2.out' }, pk - 0.08);
-    tl.to(word, { opacity: 0, yPercent: -30, duration: 0.04, ease: 'power2.in' }, pk + 0.04);
-    const el = $(`[data-chapter="${i}"]`);
-    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.04, ease: 'power2.out' }, pk - 0.06);
-    tl.to(el, { opacity: 0, y: -40, duration: 0.03, ease: 'power2.in' }, pk + 0.04);
+    const pk = at(c), prev = i ? at(CHAPTERS[i - 1]) : 0.03;
+    // the colour turns from the last chapter's to this one's over the whole stretch between them
+    tl.fromTo(`[data-bg="${i}"]`, { opacity: 0 }, { opacity: 1, duration: pk - prev, ease: 'sine.inOut' }, prev);
+    // the word glides right to left behind the rings, fading at either end
+    const word = `[data-word="${i}"] span`, w0 = pk - 0.075, wLen = 0.15;
+    tl.fromTo(word, { xPercent: 18 }, { xPercent: -18, duration: wLen }, w0);
+    tl.fromTo(word, { opacity: 0 }, { opacity: 1, duration: 0.055, ease: 'sine.out' }, w0);
+    tl.to(word, { opacity: 0, duration: 0.055, ease: 'sine.in' }, w0 + wLen - 0.055);
+    // the chapter's words rise slowly through their moment and hand over to the next
+    const el = $(`[data-chapter="${i}"]`), t0 = pk - 0.068, tLen = 0.13;
+    tl.fromTo(el, { y: 60 }, { y: -60, duration: tLen }, t0);
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.04, ease: 'sine.out' }, t0);
+    tl.to(el, { opacity: 0, duration: 0.04, ease: 'sine.in' }, t0 + tLen - 0.04);
     // the photographs drift up past the rings at different depths
     $$(`[data-float="${i}"]`).forEach((f, k) => {
-      const depth = [1, 1.45, 0.75][k];
-      tl.fromTo(f, { yPercent: 130 * depth }, { yPercent: -130 * depth, duration: 0.3 }, pk - 0.15 + k * 0.012);
-      tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.05 }, pk - 0.15 + k * 0.012);
-      tl.to(f, { opacity: 0, duration: 0.04 }, pk + 0.06 + k * 0.012);
+      const depth = [1, 1.45, 0.75][k], f0 = pk - 0.15 + k * 0.012;
+      tl.fromTo(f, { yPercent: 130 * depth }, { yPercent: -130 * depth, duration: 0.3 }, f0);
+      tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'sine.out' }, f0);
+      tl.to(f, { opacity: 0, duration: 0.06, ease: 'sine.in' }, f0 + 0.21);
     });
   });
   tl.fromTo('[data-bg="end"]', { opacity: 0 }, { opacity: 1, duration: 0.06 }, END - 0.08);
@@ -197,17 +204,11 @@ function home() {
   tl.fromTo('#ringsEnd .mask__w > span', { yPercent: 115 }, { yPercent: 0, duration: 0.07, stagger: 0.015, ease: 'power3.out' }, END - 0.01);
   tl.fromTo('#ringsEnd .label, .rings__endline', { opacity: 0 }, { opacity: 1, duration: 0.04 }, END + 0.03);
   tl.to({}, { duration: Math.max(0.01, 1 - tl.duration()) });
-  let chapterOn = -2;
   const ringsSection = $('.rings');
   ScrollTrigger.create({
     trigger: ringsSection, start: 'top top', end: 'bottom bottom', animation: tl, scrub: reduced ? true : 0.5,
     onUpdate: (st) => {
       rings?.setProgress(Math.min(1, st.progress / END));
-      rail.style.transform = `scaleX(${st.progress})`;
-      let on = -1;
-      CHAPTERS.forEach((c, i) => { if (st.progress > at(c) - 0.1) on = i; });
-      if (st.progress > END - 0.06) on = CHAPTERS.length;
-      if (on !== chapterOn) { chapterOn = on; ticks.forEach((t, i) => t.classList.toggle('is-on', i === on)); }
       const light = st.progress >= END - 0.05;   // the closing title sits on light stone
       header.classList.toggle('is-dark', !light);
       ringsSection.classList.toggle('is-light', light);
@@ -249,12 +250,12 @@ function home() {
   counters();
 
   /* ---- Selected weddings: the page scrolls down, the track travels sideways ---- */
-  const section = $('.hscroll'), track = $('#hTrack'), bar = $('#hBar');
+  const section = $('.hscroll'), track = $('#hTrack');
   const distance = () => Math.max(0, track.scrollWidth - innerWidth);
   const size = () => { section.style.height = `${distance() + innerHeight}px`; };
   size();
   ScrollTrigger.addEventListener('refreshInit', size);
-  const hx = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.3, invalidateOnRefresh: true, onUpdate: (st) => { bar.style.transform = `scaleX(${st.progress})`; } } });
+  const hx = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.3, invalidateOnRefresh: true } });
   if (!reduced) {
     for (const img of $$('.hpanel__pic img')) {
       gsap.fromTo(img, { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: { trigger: img.parentElement!, containerAnimation: hx, start: 'left right', end: 'right left', scrub: true } });
@@ -265,16 +266,16 @@ function home() {
   const frame = $('#filmFrame'), preview = $<HTMLVideoElement>('#filmPreview');
   if (!reduced) {
     gsap.timeline({ scrollTrigger: { trigger: '.filmz', start: 'top top', end: 'bottom bottom', scrub: 0.3 } })
-      .fromTo(frame, { scale: 0.36 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
-      .fromTo('.filmz__word--l', { xPercent: 0 }, { xPercent: -120, ease: 'power2.in', duration: 0.8 }, 0)
-      .fromTo('.filmz__word--r', { xPercent: 0 }, { xPercent: 120, ease: 'power2.in', duration: 0.8 }, 0)
+      .fromTo(frame, { scale: 0.36 }, { scale: innerWidth < 760 ? 1 : 0.84, ease: 'power2.inOut', duration: 1 }, 0)   // stops short of full screen: the film is 656 px wide
+      .fromTo('.filmz__word--l', { xPercent: 0 }, { xPercent: -200, ease: 'power2.in', duration: 0.8 }, 0)
+      .fromTo('.filmz__word--r', { xPercent: 0 }, { xPercent: 200, ease: 'power2.in', duration: 0.8 }, 0)
       .fromTo('.filmz__copy', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25 }, 0.8)
       .to({}, { duration: 0.3 });
   }
   ScrollTrigger.create({
     trigger: '.filmz', start: 'top bottom', end: 'bottom top',
     onToggle: (st) => {
-      if (st.isActive) { if (preview.preload !== 'auto') { preview.preload = 'auto'; preview.currentTime = 60; } void preview.play().catch(() => {}); }
+      if (st.isActive) { if (preview.preload !== 'auto') { preview.preload = 'auto'; preview.currentTime = 48; } void preview.play().catch(() => {}); }
       else preview.pause();
     },
   });

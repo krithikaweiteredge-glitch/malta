@@ -135,7 +135,7 @@ ul, ol { list-style: none; }
 .rings__canvas, .rings__poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rings__poster { object-fit: contain; }
 .rings__intro { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: clamp(64px, 11vh, 130px); pointer-events: none; }
-.rings__intro .label, .chapter .label, .rings__hud { color: rgba(239, 230, 218, 0.78); }
+.rings__intro .label, .chapter .label { color: rgba(239, 230, 218, 0.78); }
 .rings__h1 { font-size: clamp(64px, 10.4vw, 190px); line-height: 0.86; letter-spacing: -0.02em; margin-top: 20px; }
 .rings__h1 .it { font-style: italic; color: var(--gold); }
 .rings__hint { position: absolute; z-index: 3; right: var(--pad); bottom: clamp(64px, 11vh, 130px); display: flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(239, 230, 218, 0.8); }
@@ -152,20 +152,13 @@ ul, ol { list-style: none; }
 .rings__title { font-size: clamp(60px, 8.6vw, 160px); line-height: 0.9; letter-spacing: -0.02em; margin-top: 18px; }
 .rings__title .it span { color: var(--wine); }
 .rings__endline { margin-top: 18px; max-width: 46ch; color: var(--mute); }
-.rings__hud { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: 26px; display: flex; align-items: center; gap: 22px; font-size: 11px; font-weight: 500; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; transition: color 600ms; }
-.rings__hud [data-tick] { transition: color 400ms, opacity 400ms; opacity: 0.45; }
-.rings__hud [data-tick].is-on { opacity: 1; color: var(--gold); }
-.rings.is-light .rings__hud { color: var(--ink); }
-.rings__rail { flex: 1; height: 1px; background: rgba(239, 230, 218, 0.22); overflow: hidden; }
-.rings.is-light .rings__rail { background: var(--line); }
-.rings__rail i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
 
 /* =========================== Manifesto =========================== */
 .manifesto { position: relative; padding-block: var(--sec); background: var(--stone); overflow: clip; }
 .manifesto__text { margin-top: 28px; font-size: clamp(36px, 4.4vw, 74px); line-height: 1.13; letter-spacing: -0.024em; max-width: 19ch; position: relative; z-index: 1; }
 .manifesto__float { position: absolute; object-fit: cover; }
-.manifesto__float--a { right: 5vw; top: 12%; width: clamp(180px, 20vw, 320px); aspect-ratio: 3 / 4; }
-.manifesto__float--b { right: 18vw; top: 58%; width: clamp(130px, 12vw, 200px); aspect-ratio: 4 / 5; }
+.manifesto__float--a { right: 5vw; top: 2%; width: clamp(180px, 20vw, 320px); aspect-ratio: 3 / 4; }
+.manifesto__float--b { right: 30vw; top: 40%; width: clamp(130px, 12vw, 200px); aspect-ratio: 4 / 5; }
 .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 44px); margin-top: clamp(80px, 10vw, 150px); position: relative; z-index: 1; }
 .numbers > div { border-top: 1px solid var(--ink); padding-top: 22px; }
 .numbers dt { font-size: clamp(64px, 8.4vw, 140px); line-height: 1; letter-spacing: -0.025em; font-variant-numeric: lining-nums tabular-nums; }
@@ -189,8 +182,6 @@ ul, ol { list-style: none; }
 .hpanel--end { width: min(48vw, 640px); display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 .hpanel--end .display { margin-top: 0; }
 .hpanel--end:hover .round { background: var(--gold); color: var(--night); transform: rotate(-45deg); }
-.hscroll__bar { position: absolute; left: var(--pad); right: var(--pad); bottom: 30px; height: 1px; background: var(--line-d); }
-.hscroll__bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
 
 /* =========================== The film =========================== */
 .filmz { position: relative; height: 320vh; background: var(--night); color: var(--ivory); }
@@ -201,7 +192,8 @@ ul, ol { list-style: none; }
 .filmz__word--r em { color: var(--gold); }
 .filmz__frame { position: absolute; inset: 0; overflow: hidden; background: #000; will-change: transform; }
 .filmz__frame video { width: 100%; height: 100%; object-fit: cover; }
-.filmz__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 6, 5, 0.1), rgba(8, 6, 5, 0.65)); }
+.filmz__shade { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(8, 6, 5, 0.45)), linear-gradient(180deg, rgba(8, 6, 5, 0.12), rgba(8, 6, 5, 0.7)); }
+.filmz__shade::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: 0.5; }   /* fine film grain hides how small the source video is */
 .filmz__copy { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(40px, 9vh, 100px); display: flex; flex-direction: column; align-items: flex-start; gap: 18px; text-align: left; }
 .filmz__title { font-size: clamp(54px, 8vw, 140px); line-height: 0.92; letter-spacing: -0.022em; }
 .filmz__frame:hover .round--play { background: var(--gold); border-color: var(--gold); color: var(--night); }

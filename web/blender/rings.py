@@ -1,5 +1,5 @@
 """The rings: a yellow-gold wedding band and a solitaire engagement ring, path-traced in a jewellery studio
-on a transparent background, posed through the chapters of a wedding as the visitor scrolls.
+on a transparent background, moving through the chapters of a wedding in one unbroken path as the visitor scrolls.
 
 Run headless:
   blender -b -P blender/rings.py -- --out <dir> [--frames 181] [--res 1080] [--samples 96] [--only 0,90,180] [--save file.blend]
@@ -201,15 +201,27 @@ KEYS = [
     (0.92, (0.00, 0.10, -0.62),  (90, 0, 360),  (0.00, 0.10, 0.95),  (0, 0, 322)),      # the solitaire rises over it
     (1.00, (0.00, 0.10, -0.62),  (90, 0, 360),  (0.00, 0.10, 0.22),  (0, 0, 335)),      # and stands in the band
 ]
-def ease(t): return t * t * t * (t * (t * 6 - 15) + 10)
+# One continuous path through the poses (a cubic Hermite spline, Catmull-Rom tangents): the rings never stop.
+# Only the very start, and the landing in the band (the last two keys), come to rest.
+REST = {0, len(KEYS) - 2, len(KEYS) - 1}
+def _tangents(slot):
+    out = []
+    for i, k in enumerate(KEYS):
+        if i in REST: out.append([0.0] * len(k[slot])); continue
+        p, n = KEYS[i - 1], KEYS[i + 1]
+        out.append([(y - x) / (n[0] - p[0]) for x, y in zip(p[slot], n[slot])])
+    return out
+TAN = {slot: _tangents(slot) for slot in (1, 2, 3, 4)}
 def pose(u):
-    for a, b in zip(KEYS, KEYS[1:]):
-        if u <= b[0] or b is KEYS[-1]:
-            t = ease(min(1, max(0, (u - a[0]) / (b[0] - a[0]))))
-            mix = lambda p, q: [x + (y - x) * t for x, y in zip(p, q)]
-            W.location = mix(a[1], b[1]); W.rotation_euler = Euler([math.radians(v) for v in mix(a[2], b[2])])
-            E.location = mix(a[3], b[3]); E.rotation_euler = Euler([math.radians(v) for v in mix(a[4], b[4])])
-            return
+    i = max(0, min(len(KEYS) - 2, next((j for j in range(len(KEYS) - 1) if u <= KEYS[j + 1][0]), len(KEYS) - 2)))
+    a, b = KEYS[i], KEYS[i + 1]
+    h = b[0] - a[0]; t = min(1, max(0, (u - a[0]) / h))
+    h00, h10, h01, h11 = 2*t**3 - 3*t**2 + 1, t**3 - 2*t**2 + t, -2*t**3 + 3*t**2, t**3 - t**2
+    def at(slot):
+        return [h00 * x + h10 * h * m + h01 * y + h11 * h * n
+                for x, y, m, n in zip(a[slot], b[slot], TAN[slot][i], TAN[slot][i + 1])]
+    W.location = at(1); W.rotation_euler = Euler([math.radians(v) for v in at(2)])
+    E.location = at(3); E.rotation_euler = Euler([math.radians(v) for v in at(4)])
 
 # ---- render ----
 r = scene.render

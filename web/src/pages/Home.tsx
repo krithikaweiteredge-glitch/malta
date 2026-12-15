@@ -54,7 +54,7 @@ export default function Home() {
 
             {CHAPTERS.map((c, i) => (
               <div className="chapter" key={c.word} data-chapter={i}>
-                <p className="label"><span>{c.n}</span> {c.word}</p>
+                <p className="label">{c.word}</p>
                 <h2 className="chapter__title"><Title text={c.title} /></h2>
                 <p className="chapter__line">{c.line}</p>
               </div>
@@ -64,11 +64,6 @@ export default function Home() {
               <p className="label">Wedding design, film &amp; photography</p>
               <h2 className="rings__title"><Lines text="Two rings," /> <Lines text="one story" className="it" /></h2>
               <p className="rings__endline">Designed, produced and filmed in Malta, for the families who will watch it for generations.</p>
-            </div>
-
-            <div className="rings__hud" aria-hidden="true">
-              {CHAPTERS.map((c, i) => <span key={c.word} data-tick={i}>{c.n}</span>)}
-              <span className="rings__rail"><i id="ringsRail" /></span>
             </div>
           </div>
         </section>
@@ -117,7 +112,6 @@ export default function Home() {
                 <span className="round" aria-hidden="true">→</span>
               </a>
             </div>
-            <div className="hscroll__bar" aria-hidden="true"><i id="hBar" /></div>
           </div>
         </section>
 

@@ -18,7 +18,7 @@ export const CHAPTERS = [
     photos: [img('p05_001'), img('p53_044'), img('p15_010')] },
 ] as const;
 
-export const FILM = { src: 'assets/video/malta-wedding-film.mp4', poster: img('still-portrait'), previewFrom: 60 };
+export const FILM = { src: 'assets/video/malta-wedding-film.mp4', poster: img('still-portrait'), previewFrom: 48 };
 
 /* The archive's moving columns on the home page */
 export const COLUMNS = [
